@@ -2,7 +2,7 @@
 
 ## how ai is used in afterkey
 
-afterkey uses an llm (llama 3.3 70b via groq) as the brain of the wallet. instead of clicking buttons or building raw transactions, you just type what you want in plain english.
+afterkey uses an llm (qwen3 27b via groq) as the brain of the wallet. instead of clicking buttons or building raw transactions, you just type what you want in plain english.
 
 ## the ai agent flow
 
@@ -26,13 +26,13 @@ this means you can audit every action the wallet took and understand why.
 
 ## ai tools used
 
-- llama 3.3 70b via groq api for intent parsing (free tier, no cost)
+- qwen3 27b via groq api for intent parsing (free tier, no cost)
 - claude code for development assistance during the hackathon
 
 ## model choice
 
-we use llama 3.3 70b on groq for the wallet agent because:
+we use qwen3 27b on groq for the wallet agent because:
 - groq is insanely fast (wallet interactions feel instant)
 - its free (groq has a generous free tier)
-- llama 3.3 70b is accurate enough for structured intent extraction
+- qwen3 27b is accurate enough for structured intent extraction
 - the real security comes from the policy engine layer, not the llm

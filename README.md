@@ -9,7 +9,7 @@ afterkey is a post-quantum wallet on qorechain. it uses hybrid ml-dsa-87 signatu
 ## how it works
 
 1. you type a request in plain english
-2. the ai agent (claude) parses your intent
+2. the ai agent (an llm on groq) parses your intent
 3. the policy engine checks it against your safety rules
 4. if approved, the wallet hybrid-signs with both classical + post-quantum keys
 5. transaction is broadcast to qorechain
@@ -58,6 +58,12 @@ npx opennextjs-cloudflare build && npx wrangler deploy   # cloudflare
 
 secrets on cloudflare go in with `npx wrangler secret put GROQ_API_KEY` and `npx wrangler secret put MAIN_MNEMONIC`. history and contacts are stored in cloudflare kv.
 
+the deployed site is a read-only demo: the ai and the policy engine run for real, but signing, key rotation and saving contacts are disabled. run it locally (`npm run dev` in `web/`) to sign real transactions.
+
+### q-day drill and key rotation
+
+open the "Q-Day drill" tab in the wallet. it plays out a quantum attack: a leaked classical key tries to drain the wallet, the policy engine blocks it, and (with the live probe on) the chain is asked to accept a classical-only signature on testnet. then "rotate" sends a real `MsgRotatePQCKey` to replace the post-quantum key from a one-time recovery code, and proves the old key no longer works.
+
 policy rules in the web app (7 total): max per tx, daily limit, allowlist, cooldown, velocity (max 3 sends per 5 min), anomaly (warns if > 3x your average send), new recipient (warns).
 
 ### drill scripts
@@ -75,7 +81,7 @@ src/
   keys/          key generation (classical + pq from mnemonic)
   signing/       hybrid signing via qorechain sdk
   policy/        rules engine (spend limits, allowlists, cooldowns)
-  agent/         ai layer (claude parses intent, checks policy, signs)
+  agent/         ai layer (llm parses intent, checks policy, signs)
   scripts/       drill and utility scripts
 contracts/       pq-gated vault (solidity)
 ```
@@ -84,7 +90,7 @@ contracts/       pq-gated vault (solidity)
 
 - qorechain typescript sdk
 - qorechain-pqc for hybrid ml-dsa-87 signing
-- llama 3.3 70b on groq for natural language intent parsing (free)
+- qwen3 27b on groq for natural language intent parsing (free tier)
 - policy engine for transaction safety rules
 
 ## license
