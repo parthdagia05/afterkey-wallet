@@ -1,8 +1,10 @@
 import { evaluate } from "@/lib/policy";
 import { sendQor, EXPLORER_TX } from "@/lib/wallet";
 import { takePending, updateHistory } from "@/lib/store";
+import { publicReadOnly, blockedResponse } from "@/lib/guard";
 
 export async function POST(request: Request) {
+  if (publicReadOnly()) return blockedResponse();
   try {
     const { id, decision } = await request.json();
     if (!id || (decision !== "approve" && decision !== "reject")) {

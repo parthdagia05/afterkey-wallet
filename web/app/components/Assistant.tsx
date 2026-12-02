@@ -122,24 +122,20 @@ export default function Assistant({ onActivity }: { onActivity?: () => void }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto scroll-thin px-5 py-5 space-y-4">
+      <div className="flex-1 overflow-y-auto scroll-thin py-4 space-y-5">
         {messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center h-full gap-5 animate-fade-in">
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center"
-              style={{ background: "var(--cyan-glow)", border: "1px solid rgba(0,180,216,0.3)" }}>
-              <BoltIcon />
-            </div>
-            <div className="text-center">
-              <p className="text-[13px] font-semibold" style={{ color: "var(--text)" }}>Talk to your wallet</p>
-              <p className="text-[11px] mt-1" style={{ color: "var(--text-3)" }}>
-                AI parses · policy engine decides · you approve · hybrid signed
+          <div className="flex flex-col justify-center h-full gap-8 animate-fade-in pb-10">
+            <div>
+              <div className="label">TALK TO YOUR WALLET</div>
+              <p className="display mt-4 text-[clamp(1.6rem,2.6vw,2.2rem)] leading-snug max-w-xl" style={{ color: "var(--text)" }}>
+                The AI parses. The policy engine decides. You approve. Both keys sign.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 justify-center max-w-md">
+            <div className="flex flex-wrap gap-3">
               {SUGGESTIONS.map((s) => (
                 <button key={s} onClick={() => send(s)}
-                  className="px-3 py-1.5 rounded-lg text-[11px] font-medium transition-all duration-200 hover:border-[var(--cyan)] hover:text-[var(--text)]"
-                  style={{ background: "var(--bg-surface-2)", border: "1px solid var(--border)", color: "var(--text-2)" }}>
+                  className="px-5 py-3 text-[15px] transition-colors hover:border-[var(--cyan)] hover:text-[var(--text)]"
+                  style={{ background: "transparent", border: "1px solid var(--border-light)", color: "var(--text-2)", clipPath: "polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%)" }}>
                   {s}
                 </button>
               ))}
@@ -154,18 +150,18 @@ export default function Assistant({ onActivity }: { onActivity?: () => void }) {
         <div ref={endRef} />
       </div>
 
-      <div className="shrink-0 px-5 pb-5 pt-2">
-        <div className="flex items-center gap-2 px-4 py-3 rounded-xl transition-all"
+      <div className="shrink-0 pt-3">
+        <div className="flex items-center gap-3 px-6 py-4 rounded-xl transition-all"
           style={{ background: "var(--bg-surface-2)", border: `1px solid ${loading ? "var(--border)" : "var(--border-active)"}` }}>
           <input ref={inputRef} type="text" value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && send()}
             placeholder='Try "send 2 qor to alice" or "save alice as qor1..."'
             disabled={loading}
-            className="flex-1 bg-transparent outline-none text-[13px]"
+            className="flex-1 bg-transparent outline-none text-[17px]"
             style={{ color: "var(--text)", caretColor: "var(--cyan)" }} />
           <button onClick={() => send()} disabled={loading || !input.trim()}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-all shrink-0"
+            className="w-11 h-11 rounded-lg flex items-center justify-center transition-all shrink-0"
             style={{
               background: loading || !input.trim() ? "var(--bg-surface-3)" : "var(--cyan)",
               color: loading || !input.trim() ? "var(--text-3)" : "#000",
@@ -204,7 +200,7 @@ function MessageRow({ message: m, onDecide, busy }: {
   if (m.role === "user") {
     return (
       <div className="flex justify-end animate-fade-up">
-        <div className="max-w-[70%] px-4 py-2.5 rounded-xl rounded-br-sm text-[13px]"
+        <div className="max-w-[70%] px-4 py-2.5 rounded-xl rounded-br-sm text-[16px]"
           style={{ background: "var(--bg-surface-3)", border: "1px solid var(--border-light)", color: "var(--text)" }}>
           {m.content}
         </div>
@@ -219,14 +215,14 @@ function MessageRow({ message: m, onDecide, busy }: {
     <div className="flex justify-start animate-fade-up">
       <div className="max-w-[88%] w-full">
         {badge && (
-          <div className="inline-flex items-center gap-1.5 mb-2 px-2 py-1 rounded-md text-[10px] font-bold tracking-wider"
+          <div className="inline-flex items-center gap-1.5 mb-2 px-2 py-1 rounded-md text-[13px] font-bold tracking-wider"
             style={{ background: badge.glow, color: badge.color, border: `1px solid ${badge.color}30` }}>
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: badge.color }} />
             {badge.label}
           </div>
         )}
 
-        <div className="px-4 py-3 rounded-xl rounded-bl-sm text-[13px] leading-relaxed"
+        <div className="px-4 py-3 rounded-xl rounded-bl-sm text-[16px] leading-relaxed"
           style={{ background: "var(--bg-surface)", border: `1px solid ${borderColor}`, color: "var(--text)" }}>
           <span className="whitespace-pre-wrap">{text}</span>
           {typing && <span className="inline-block w-[2px] h-3.5 ml-0.5 align-middle" style={{ background: "var(--cyan)", animation: "pulse-soft 0.6s infinite" }} />}
@@ -234,7 +230,7 @@ function MessageRow({ message: m, onDecide, busy }: {
           {m.balances && !typing && (
             <div className="mt-3 space-y-1.5 stagger">
               {m.balances.map((b) => (
-                <div key={b.denom} className="flex justify-between items-center px-3 py-1.5 rounded-lg text-[11px]"
+                <div key={b.denom} className="flex justify-between items-center px-3 py-1.5 rounded-lg text-[14px]"
                   style={{ background: "var(--bg-surface-2)", border: "1px solid var(--border)" }}>
                   <span style={{ color: "var(--text-3)" }}>
                     {b.denom === "uqor" ? "QOR" : b.denom.replace("erc20:", "").slice(0, 10) + "…"}
@@ -249,10 +245,10 @@ function MessageRow({ message: m, onDecide, busy }: {
 
           {m.preview && !typing && (m.type === "pending" || m.type === "blocked") && (
             <div className="mt-3 rounded-lg overflow-hidden" style={{ border: "1px solid var(--border-light)" }}>
-              <div className="px-3 py-1.5 text-[9px] font-bold tracking-widest" style={{ background: "var(--bg-surface-2)", color: "var(--text-3)" }}>
+              <div className="px-3 py-1.5 text-[12px] font-bold tracking-widest" style={{ background: "var(--bg-surface-2)", color: "var(--text-3)" }}>
                 TRANSACTION PREVIEW
               </div>
-              <div className="px-3 py-2 space-y-1 text-[11px]" style={{ background: "var(--bg-surface)" }}>
+              <div className="px-3 py-2 space-y-1 text-[14px]" style={{ background: "var(--bg-surface)" }}>
                 <Row k="Amount" v={`${m.preview.amount} QOR`} c="var(--text)" />
                 <Row k="To" v={m.preview.toName ? `${m.preview.toName} · ${m.preview.to.slice(0, 14)}…` : m.preview.to} c="var(--text)" mono />
                 {m.preview.network && <Row k="Network" v={m.preview.network} c="var(--text-2)" mono />}
@@ -265,30 +261,30 @@ function MessageRow({ message: m, onDecide, busy }: {
           {m.type === "pending" && m.pendingId && !typing && (
             <div className="mt-3 flex items-center gap-2">
               {m.resolved ? (
-                <span className="text-[10px]" style={{ color: "var(--text-3)" }}>decision submitted</span>
+                <span className="text-[13px]" style={{ color: "var(--text-3)" }}>decision submitted</span>
               ) : (
                 <>
                   <button onClick={() => onDecide(m.id, m.pendingId!, "approve")} disabled={busy}
-                    className="px-4 py-1.5 rounded-lg text-[11px] font-bold tracking-wide transition-all disabled:opacity-40"
+                    className="px-4 py-1.5 rounded-lg text-[14px] font-bold tracking-wide transition-all disabled:opacity-40"
                     style={{ background: "var(--green)", color: "#000" }}>
                     APPROVE & SIGN
                   </button>
                   <button onClick={() => onDecide(m.id, m.pendingId!, "reject")} disabled={busy}
-                    className="px-4 py-1.5 rounded-lg text-[11px] font-semibold transition-all disabled:opacity-40 hover:border-[var(--red)]"
+                    className="px-4 py-1.5 rounded-lg text-[14px] font-semibold transition-all disabled:opacity-40 hover:border-[var(--red)]"
                     style={{ background: "transparent", color: "var(--text-2)", border: "1px solid var(--border-light)" }}>
                     Reject
                   </button>
-                  <span className="text-[10px] ml-1" style={{ color: "var(--text-3)" }}>expires in 5m</span>
+                  <span className="text-[13px] ml-1" style={{ color: "var(--text-3)" }}>expires in 5m</span>
                 </>
               )}
             </div>
           )}
 
           {m.txHash && !typing && (
-            <div className="mt-3 px-3 py-2 rounded-lg" style={{ background: "var(--green-glow)", border: "1px solid rgba(0,230,167,0.2)" }}>
-              <div className="text-[9px] font-bold tracking-widest mb-1" style={{ color: "var(--green)" }}>TX HASH</div>
+            <div className="mt-3 px-3 py-2 rounded-lg" style={{ background: "var(--green-glow)", border: "1px solid rgba(121,201,164,0.2)" }}>
+              <div className="text-[12px] font-bold tracking-widest mb-1" style={{ color: "var(--green)" }}>TX HASH</div>
               <a href={m.explorer} target="_blank" rel="noreferrer"
-                className="font-mono text-[10px] break-all hover:underline" style={{ color: "var(--text)" }}>
+                className="font-mono text-[13px] break-all hover:underline" style={{ color: "var(--text)" }}>
                 {m.txHash}
               </a>
             </div>
@@ -298,7 +294,7 @@ function MessageRow({ message: m, onDecide, busy }: {
         {m.steps && m.steps.length > 0 && !typing && (
           <>
             <button onClick={() => setShowSteps(!showSteps)}
-              className="flex items-center gap-1 mt-1.5 ml-1 text-[10px] font-medium transition-colors hover:text-[var(--cyan)]"
+              className="flex items-center gap-1 mt-1.5 ml-1 text-[13px] font-medium transition-colors hover:text-[var(--cyan)]"
               style={{ color: "var(--text-3)" }}>
               <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
                 className={`transition-transform ${showSteps ? "rotate-90" : ""}`}><path d="M9 18l6-6-6-6" /></svg>
@@ -321,7 +317,7 @@ function StepRow({ s }: { s: Step }) {
   const color = state === "pass" ? "var(--green)" : state === "fail" ? "var(--red)" : state === "warn" ? "var(--amber)" : "var(--cyan)";
   const glow = state === "pass" ? "var(--green-glow)" : state === "fail" ? "var(--red-glow)" : state === "warn" ? "var(--amber-glow)" : "var(--cyan-glow)";
   return (
-    <div className="flex items-start gap-2 px-3 py-2 rounded-lg text-[11px]"
+    <div className="flex items-start gap-2 px-3 py-2 rounded-lg text-[14px]"
       style={{ background: "var(--bg-surface)", border: "1px solid var(--border)" }}>
       <div className="shrink-0 w-4 h-4 rounded flex items-center justify-center mt-0.5"
         style={{ background: glow, border: `1px solid ${color}40` }}>
@@ -331,7 +327,7 @@ function StepRow({ s }: { s: Step }) {
         {state === "info" && <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>}
       </div>
       <div className="min-w-0">
-        <span className="font-mono font-bold text-[10px]" style={{ color }}>{s.step}</span>
+        <span className="font-mono font-bold text-[13px]" style={{ color }}>{s.step}</span>
         <span className="mx-1" style={{ color: "var(--text-4)" }}>→</span>
         <span className="break-words" style={{ color: "var(--text-2)" }}>{s.detail}</span>
       </div>
@@ -358,7 +354,7 @@ function TypingRow() {
               <div key={i} className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--cyan)", animation: `typing-dot 1.4s infinite ${i * 0.15}s` }} />
             ))}
           </div>
-          <span className="text-[10px]" style={{ color: "var(--text-3)" }}>processing</span>
+          <span className="text-[13px]" style={{ color: "var(--text-3)" }}>processing</span>
         </div>
       </div>
     </div>

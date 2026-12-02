@@ -33,6 +33,10 @@ async function keys(): Promise<Keys> {
 }
 
 export async function walletAddress() {
+  // Public demo: serve the (public) address from config so the wallet's mnemonic never has to
+  // exist on an internet-facing server. Signing paths still call keys() and need the mnemonic.
+  const pub = await secret("DEMO_WALLET_ADDRESS");
+  if (pub && !(await secret("MAIN_MNEMONIC"))) return pub;
   return (await keys()).address;
 }
 
@@ -52,6 +56,19 @@ export async function sendQor(to: string, amountQor: number) {
   const tx = await client().connectTx(signer, { pqcKeypair: k.pqcKeypair });
   const result = await tx.bankSend(to, [{ denom: "uqor", amount: toBase(String(amountQor)) }]);
   return { hash: result.transactionHash as string, height: (result as any).height as number | undefined };
+}
+
+/**
+ * Q-Day drill only: sign with the classical key ALONE (no ML-DSA-87 half),
+ * exactly what an attacker holding a cracked secp256k1 key could produce.
+ * Sends a dust amount to the wallet's own address so nothing can be lost.
+ */
+export async function sendClassicalOnlyProbe() {
+  const k = await keys();
+  const signer = await directSignerFromPrivateKey(k.privateKey, "qor");
+  const tx = await client().connectTx(signer);
+  const result = await tx.bankSend(k.address, [{ denom: "uqor", amount: "1" }]);
+  return { hash: result.transactionHash as string };
 }
 
 export function isQorAddress(s: string) {

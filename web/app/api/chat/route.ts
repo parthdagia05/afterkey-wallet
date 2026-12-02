@@ -2,8 +2,9 @@ import { parseIntent } from "@/lib/ai";
 import { evaluate, dailySpent, POLICY } from "@/lib/policy";
 import { getBalances, isQorAddress, walletAddress } from "@/lib/wallet";
 import {
-  addHistory, getContacts, getHistory, putPending, resolveContact, saveContact,
+  addHistory as addHistoryReal, getContacts, getHistory, putPending, resolveContact, saveContact,
 } from "@/lib/store";
+import { publicReadOnly, rateLimited } from "@/lib/guard";
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +12,13 @@ export async function POST(request: Request) {
     if (!message || typeof message !== "string") {
       return Response.json({ error: "Message is required" }, { status: 400 });
     }
+
+    // Public demo: the policy engine still runs for real, but nothing is signed or persisted.
+    const demo = publicReadOnly();
+    if (demo && rateLimited(request)) {
+      return Response.json({ type: "chat", message: "You're going a bit fast. Give it a few seconds and try again.", steps: [] }, { status: 429 });
+    }
+    const addHistory: typeof addHistoryReal = demo ? async (entry) => entry : addHistoryReal;
 
     const id = crypto.randomUUID();
     const timestamp = new Date().toISOString();
@@ -46,6 +54,9 @@ export async function POST(request: Request) {
     if (intent.action === "add_contact") {
       if (!isQorAddress(intent.address)) {
         return Response.json({ type: "chat", message: `"${intent.address}" is not a valid qor1 address.`, steps });
+      }
+      if (demo) {
+        return Response.json({ type: "chat", message: "Saving contacts is disabled on the public demo. Paste a qor1 address directly instead.", steps });
       }
       await saveContact(intent.name, intent.address);
       steps.push({ step: "contacts", detail: `Saved ${intent.name} → ${intent.address.slice(0, 14)}…` });
@@ -107,6 +118,15 @@ export async function POST(request: Request) {
           message: `Blocked by policy engine: ${failed?.detail}`,
           steps,
           preview: { to, toName, amount },
+        });
+      }
+
+      if (demo) {
+        steps.push({ step: "demo-mode", detail: "Policy passed. Signing is disabled on the public demo, so nothing was signed or broadcast.", passed: true });
+        return Response.json({
+          type: "chat",
+          message: "Policy passed: this would be signed with secp256k1 + ML-DSA-87. Signing is disabled on the public demo. Run AfterKey locally to broadcast it. Try an amount over 50 QOR to watch the policy engine block it.",
+          steps,
         });
       }
 
