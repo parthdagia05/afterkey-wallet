@@ -8,3 +8,8 @@ artifacts/
 cache/
 typechain-types/
 reasoning-log.txt
+
+# build output
+.next/
+web/web/
+.open-next/
