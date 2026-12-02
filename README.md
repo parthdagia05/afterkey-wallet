@@ -44,7 +44,7 @@ type things like:
 
 ### web dashboard
 
-live at https://afterkey.mrsmoreapp.workers.dev
+live at https://afterkey.parthdagia.workers.dev
 
 the web app lives in `web/`. its a nextjs command center with the ai assistant, a live security ring showing the three layers, transactions history and a contact book. sends go through the same policy engine, then you get a preview and have to click approve before anything gets signed. signing is real hybrid secp256k1 + ml-dsa-87 and you get the tx hash back.
 
